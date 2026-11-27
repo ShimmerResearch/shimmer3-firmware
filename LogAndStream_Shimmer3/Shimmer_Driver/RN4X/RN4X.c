@@ -2280,10 +2280,10 @@ void BT_rxResume(uint8_t wasClearToSend)
  * once it runs, so the module keeps sending after a transfer completes, and an
  * interrupt that runs first delays it. The sample timer's, with the ADC
  * completion behind it, runs for tens of microseconds while sensing, and so
- * does the I2C interrupt while it polls a START or STOP out (hal_I2C.c,
- * I2C_waitSentRxHeld). At the RN4678's 1 Mbps a byte takes 10 us, so a status
- * string arriving then loses bytes to UART overruns - "%RFCOMM_OPEN%" with
- * them, and the connection it announces is not seen.
+ * does the I2C interrupt while it polls a START or STOP out (USCI_I2C_ISR in
+ * hal_I2C.c, held whole). At the RN4678's 1 Mbps a byte takes 10 us, so a
+ * status string arriving then loses bytes to UART overruns - "%RFCOMM_OPEN%"
+ * with them, and the connection it announces is not seen.
  *
  * Only while status strings are on (RN4678) and the module is set up. The RN42
  * sends none, and set-up arms the receive its own way. */

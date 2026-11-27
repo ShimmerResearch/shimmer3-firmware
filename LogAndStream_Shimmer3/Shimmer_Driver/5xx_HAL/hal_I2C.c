@@ -246,7 +246,7 @@ static void I2C_isrEndTransfer(void)
  *
  * Bounded, because it runs in USCI_I2C_ISR with interrupts masked: with the bus
  * held, the condition never goes out, and an unbounded poll stops the CPU for
- * good.
+ * good. The interrupt holds the Bluetooth module off the UART meanwhile.
  *
  * @param bit UCTXSTT or UCTXSTP
  * @return 1 once the bit has cleared, 0 if it was still set at the bound
@@ -263,29 +263,6 @@ static inline uint8_t I2C_waitSent(uint8_t bit)
     }
   }
   return 1;
-}
-
-/**
- * @brief I2C_waitSent() with the Bluetooth module held off the UART.
- *
- * This interrupt outranks the Bluetooth receive DMA's, so while it polls, a
- * receive transfer that completes waits for its service and the module's next
- * bytes overrun UCA1RXBUF. A one-byte read's START goes out with its address
- * byte, which takes longer than an RN4678 at 1 Mbps allows. BT_rxIsrHold()
- * deasserts CTS for the poll (RN4X.h); with the hold off (RN42) it is a test
- * and a branch. Only the poll is held: the transfer's other interrupts are
- * short, and a STOP that has already gone costs nothing.
- *
- * @param bit UCTXSTT or UCTXSTP
- * @return 1 once the bit has cleared, 0 if it was still set at the bound
- */
-static inline uint8_t I2C_waitSentRxHeld(uint8_t bit)
-{
-  uint8_t btRxWasClearToSend = BT_rxIsrHold();
-  uint8_t sent = I2C_waitSent(bit);
-
-  BT_rxIsrRelease(btRxWasClearToSend);
-  return sent;
 }
 
 /**
@@ -794,6 +771,14 @@ void i2cSlaveDiscover(void)
 
 __interrupt void USCI_I2C_ISR(void)
 {
+  /* Hold the Bluetooth module off the UART for the whole interrupt. It
+   * outranks the receive DMA's, so a receive transfer that completes while it
+   * runs waits for its service, and at an RN4678's 1 Mbps the module's next
+   * bytes overrun UCA1RXBUF. Holding only the START/STOP polls left overruns
+   * after the rest of the interrupt. BT_rxIsrHold() deasserts CTS (RN4X.h);
+   * with the hold off (RN42) it is a test and a branch. */
+  uint8_t btRxWasClearToSend = BT_rxIsrHold();
+
   switch (__even_in_range(UCB0IV, 12))
   {
     case 0:
@@ -839,7 +824,7 @@ __interrupt void USCI_I2C_ISR(void)
         {
           //Ensure stop condition got sent. A held bus never lets it go, and
           //the wait then resets the USCI and clears the bus.
-          if ((UCB0CTL1 & UCTXSTP) && !I2C_waitSentRxHeld(UCTXSTP))
+          if ((UCB0CTL1 & UCTXSTP) && !I2C_waitSent(UCTXSTP))
           {
             I2C_isrEndTransfer();
             break;
@@ -869,7 +854,7 @@ __interrupt void USCI_I2C_ISR(void)
           //keep a read's START where it was: the unbounded poll reached it
           //through one more jump (see I2C_TIMED_OUT for why that matters).
           __delay_cycles(2);
-          if ((UCB0CTL1 & UCTXSTP) && !I2C_waitSentRxHeld(UCTXSTP))
+          if ((UCB0CTL1 & UCTXSTP) && !I2C_waitSent(UCTXSTP))
           {
             I2C_isrEndTransfer();
             break;
@@ -890,7 +875,7 @@ __interrupt void USCI_I2C_ISR(void)
           if (rx_packet_length == 1)
           {
             //Wait for start condition to be transmitted, bounded as above
-            if (!I2C_waitSentRxHeld(UCTXSTT))
+            if (!I2C_waitSent(UCTXSTT))
             {
               I2C_isrEndTransfer();
               break;
@@ -906,5 +891,6 @@ __interrupt void USCI_I2C_ISR(void)
     default:
       break;
   }
+  BT_rxIsrRelease(btRxWasClearToSend);
   __bic_SR_register_on_exit(LPM0_bits); //Exit active CPU
 }
