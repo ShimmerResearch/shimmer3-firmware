@@ -118,7 +118,7 @@ drive a ticket's PRs:
   `issue = <KEY> AND NOT development[pullrequests].open > 0`, which returns the ticket only when
   none of its PRs is still open (`.open = 0` matches nothing). Then comment and transition to Done:
   - one line per PR with its link, including any closed without merging and why;
-  - how it was reviewed and benched (host tests, bench run, HIL item and report);
+  - how it was verified (tests, bench run, HIL report);
   - links to any follow-up tickets.
 
   If the query doesn't return the ticket yet, Jira may not have registered the merge: post the
