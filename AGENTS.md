@@ -103,3 +103,27 @@ mapping. Scope it to behaviour, not renames or refactors.
 
 A doc change in the submodule is its own PR plus a pointer bump here, so allow for two PRs when the
 change spans both.
+
+## Closing Jira tickets
+**To Be Tested** means in review or on the bench; merging the reviewed, benched PR finishes the
+ticket. A nightly Jira automation, *Close To Be Tested once all PRs are closed*, moves a ticket to
+**Done** when every pull request linked to it is closed and it has no `hold-open` label. That rule
+cannot tell a merged PR from one closed without merging, and its comment is generic. So when you
+drive a ticket's PRs:
+
+- **Before merging, make sure merging finishes the ticket.** If the PRs leave work over (a residual
+  fault, a measurement still owed, a step outside the code), open a follow-up ticket for it and link
+  it. If that can't be split out, add the label `hold-open`.
+- **When the ticket's last open PR merges, close it with a real comment.** Check with
+  `issue = <KEY> AND NOT development[pullrequests].open > 0`, which returns the ticket only when
+  none of its PRs is still open (`.open = 0` matches nothing). Then comment and transition to Done:
+  - one line per PR with its link, including any closed without merging and why;
+  - how it was reviewed and benched (host tests, bench run, HIL item and report);
+  - links to any follow-up tickets.
+
+  If the query doesn't return the ticket yet, Jira may not have registered the merge: post the
+  comment and leave the transition to the nightly rule.
+- The rule never touches a ticket with no linked PRs (hardware, procedures, evaluations). Someone
+  has to close those when their work is done.
+
+Keep this section identical wherever it appears.
