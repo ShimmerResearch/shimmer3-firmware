@@ -243,6 +243,15 @@ typedef enum BT_SET_COMMAND_STAGES
 
 #define BLE_MTU_SIZE                    157U
 
+/* Classic streaming on the RN4678s below V1.22 (the 460800-baud ones), in
+ * ticks of the 32768 Hz sampling clock: the shortest stretch of sampling one
+ * write to the module should cover. RN4678 V1.00.5 sends each write as its own
+ * RFCOMM frame. An Android phone carried only about 70-100 frames/s from one
+ * unit; beyond that the module held RTS and samples were dropped, 64 % of a
+ * 256 Hz stream (DEV-1695). 655 ticks is 20 ms, so about 50 writes/s at most
+ * wherever the TX ring has room for the group. */
+#define RN4678_CLASSIC_GROUP_MIN_TICKS  655U
+
 #define INSTREAM_STATUS_RESPONSE_LEN    4U
 
 #define RN42_OTHER_SETTINGS_TX_POWER    "TX Power=\0"

@@ -2552,21 +2552,30 @@ void setRn4678ConnectionState(rn4678ConnectionType state)
 
 void calculateClassicBtTxSampleSetBufferSize(uint8_t len, uint16_t samplingRateTicks)
 {
-  uint8_t sampleSetsToBuffer = 1U;
-  /* If sampling rate is <= 256 Hz (i.e., 32768Hz/256Hz = 128ticks), use double buffer*/
-  if (samplingRateTicks >= 128U)
-  {
-    sampleSetsToBuffer = 2U;
-  }
-  /* Len + 1U for DATA_PACKET bytes header.
-   * *sampleSetsToBuffer for X number of sample sets in buffer.
+  /* Len already counts the DATA_PACKET header byte (sensing.dataLen); this
+   * once added 1 more for it, sizing every packet a byte too long.
    * Plus the CRC bytes each packet carries: without them a CRC-on stream sent
    * every packet on its own instead of in groups, and the module raised RTS
    * many more times (dozens of short holds per 20 s at 256 Hz, against one
    * or two with CRC off). The CRC mode is set before the stream starts, and
    * this runs when sensing starts. */
-  rn4678ClassicBtSampleSetBufferSize
-      = ((len + 1U + ShimBt_getCrcMode()) * sampleSetsToBuffer);
+  uint16_t packetLen = (uint16_t) len + ShimBt_getCrcMode();
+  uint16_t sampleSetsToBuffer = 1U;
+  /* If sampling rate is <= 256 Hz (i.e., 32768Hz/256Hz = 128ticks), use double buffer*/
+  if (samplingRateTicks >= 128U)
+  {
+    sampleSetsToBuffer = 2U;
+  }
+  /* Then add sample sets until a group spans RN4678_CLASSIC_GROUP_MIN_TICKS
+   * (DEV-1695), while the group, one more packet arriving as it goes out and
+   * a short reply (BT_TX_REPLY_RESERVE) still fit in the TX ring. The ring
+   * limit also keeps the size within its uint8_t. */
+  while (((uint32_t) sampleSetsToBuffer * samplingRateTicks) < RN4678_CLASSIC_GROUP_MIN_TICKS
+      && (((sampleSetsToBuffer + 2U) * packetLen) + BT_TX_REPLY_RESERVE) < BT_TX_BUF_SIZE)
+  {
+    sampleSetsToBuffer++;
+  }
+  rn4678ClassicBtSampleSetBufferSize = (uint8_t) (packetLen * sampleSetsToBuffer);
 }
 
 uint8_t getDefaultBaudForBtVersion(void)
