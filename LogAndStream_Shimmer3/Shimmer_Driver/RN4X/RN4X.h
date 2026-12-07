@@ -213,35 +213,35 @@ typedef enum BT_SET_COMMAND_STAGES
 #define BT_STAT_STR_LEN_RN42_v477_CONNECT (7U + 1U) /* %CONNECT */
 #define BT_STAT_STR_LEN_RN42_v615_CONNECT \
   (22U + 1U) /* %CONNECT,001BDC06A3D5,0 for RN42 v6.15 */
-#define BT_STAT_STR_LEN_RN4678_DISCONN  (7U + 2U)
-#define BT_STAT_STR_LEN_RN42_DISCONNECT (10U + 1U)
-#define BT_STAT_STR_LEN_CONN_PARAM      (25U + 2U)
-#define BT_STAT_STR_LEN_END_INQ         (7U + 2U)
-#define BT_STAT_STR_LEN_END_SCN         (7U + 2U)
-#define BT_STAT_STR_LEN_ERR_CONN        (8U + 2U)
-#define BT_STAT_STR_LEN_ERR_CONN_PARAM  (14U + 2U)
-#define BT_STAT_STR_LEN_ERR_LSEC        (8U + 2U)
-#define BT_STAT_STR_LEN_ERR_SEC         (7U + 2U)
-#define BT_STAT_STR_LEN_FACTORY_RESET   (13U + 2U)
-#define BT_STAT_STR_LEN_LBONDED         (7U + 2U)
-#define BT_STAT_STR_LEN_LSECURED        (8U + 2U)
-#define BT_STAT_STR_LEN_LSECURE_FAIL    (12U + 2U)
-#define BT_STAT_STR_LEN_LSTREAM_OPEN    (12U + 2U)
-#define BT_STAT_STR_LEN_MLDP_MODE       (9U + 2U)
-#define BT_STAT_STR_LEN_RN4678_REBOOT   (6U + 2U) /* %REBOOT% */
-#define BT_STAT_STR_LEN_RN42_REBOOT     (6U + 1U) /* %REBOOT */
-#define BT_STAT_STR_LEN_RFCOMM_CLOSE    (12U + 2U)
-#define BT_STAT_STR_LEN_RFCOMM_OPEN     (11U + 2U)
-#define BT_STAT_STR_LEN_SECURE_FAIL     (11U + 2U)
-#define BT_STAT_STR_LEN_SESSION_CLOSE   (13U + 2U)
-#define BT_STAT_STR_LEN_SESSION_OPEN    (12U + 2U)
-#define BT_STAT_STR_LEN_SECURED         (7U + 2U)
+#define BT_STAT_STR_LEN_RN4678_DISCONN      (7U + 2U)
+#define BT_STAT_STR_LEN_RN42_DISCONNECT     (10U + 1U)
+#define BT_STAT_STR_LEN_CONN_PARAM          (25U + 2U)
+#define BT_STAT_STR_LEN_END_INQ             (7U + 2U)
+#define BT_STAT_STR_LEN_END_SCN             (7U + 2U)
+#define BT_STAT_STR_LEN_ERR_CONN            (8U + 2U)
+#define BT_STAT_STR_LEN_ERR_CONN_PARAM      (14U + 2U)
+#define BT_STAT_STR_LEN_ERR_LSEC            (8U + 2U)
+#define BT_STAT_STR_LEN_ERR_SEC             (7U + 2U)
+#define BT_STAT_STR_LEN_FACTORY_RESET       (13U + 2U)
+#define BT_STAT_STR_LEN_LBONDED             (7U + 2U)
+#define BT_STAT_STR_LEN_LSECURED            (8U + 2U)
+#define BT_STAT_STR_LEN_LSECURE_FAIL        (12U + 2U)
+#define BT_STAT_STR_LEN_LSTREAM_OPEN        (12U + 2U)
+#define BT_STAT_STR_LEN_MLDP_MODE           (9U + 2U)
+#define BT_STAT_STR_LEN_RN4678_REBOOT       (6U + 2U) /* %REBOOT% */
+#define BT_STAT_STR_LEN_RN42_REBOOT         (6U + 1U) /* %REBOOT */
+#define BT_STAT_STR_LEN_RFCOMM_CLOSE        (12U + 2U)
+#define BT_STAT_STR_LEN_RFCOMM_OPEN         (11U + 2U)
+#define BT_STAT_STR_LEN_SECURE_FAIL         (11U + 2U)
+#define BT_STAT_STR_LEN_SESSION_CLOSE       (13U + 2U)
+#define BT_STAT_STR_LEN_SESSION_OPEN        (12U + 2U)
+#define BT_STAT_STR_LEN_SECURED             (7U + 2U)
 
 /* Smallest is %REBOOT */
-#define BT_STAT_STR_LEN_SMALLEST        BT_STAT_STR_LEN_RN42_REBOOT
-#define BT_STAT_STR_LEN_LARGEST         BT_STAT_STR_LEN_CONN_PARAM
+#define BT_STAT_STR_LEN_SMALLEST            BT_STAT_STR_LEN_RN42_REBOOT
+#define BT_STAT_STR_LEN_LARGEST             BT_STAT_STR_LEN_CONN_PARAM
 
-#define BLE_MTU_SIZE                    157U
+#define BLE_MTU_SIZE                        157U
 
 /* Classic streaming on the RN4678s below V1.22 (the 460800-baud ones), in
  * ticks of the 32768 Hz sampling clock: the shortest stretch of sampling one
@@ -250,12 +250,21 @@ typedef enum BT_SET_COMMAND_STAGES
  * unit; beyond that the module held RTS and samples were dropped, 64 % of a
  * 256 Hz stream (DEV-1695). 655 ticks is 20 ms, so about 50 writes/s at most
  * wherever the TX ring has room for the group. */
-#define RN4678_CLASSIC_GROUP_MIN_TICKS  655U
+#define RN4678_CLASSIC_GROUP_MIN_TICKS      655U
 
-#define INSTREAM_STATUS_RESPONSE_LEN    4U
+/* The fastest sampling, in the same ticks, at which writes are grouped that
+ * way: 64 ticks, 512 Hz. Faster than that each packet goes out on its own, as
+ * it did before. A phone lost under 1 % of a 1024 Hz stream either way, while
+ * a PC lost more with groups: with 18-packet (216-byte) writes at 1024 Hz the
+ * module raised RTS in 8 of 24 one-minute streams on an otherwise quiet link,
+ * against 4 of 24 with this limit and none on the firmware before grouping
+ * (DEV-1379). */
+#define RN4678_CLASSIC_GROUP_MAX_RATE_TICKS 64U
 
-#define RN42_OTHER_SETTINGS_TX_POWER    "TX Power=\0"
-#define RN42_OTHER_SETTINGS_ROLE_SWCH   "RoleSwch=\0"
+#define INSTREAM_STATUS_RESPONSE_LEN        4U
+
+#define RN42_OTHER_SETTINGS_TX_POWER        "TX Power=\0"
+#define RN42_OTHER_SETTINGS_ROLE_SWCH       "RoleSwch=\0"
 
 typedef enum
 {

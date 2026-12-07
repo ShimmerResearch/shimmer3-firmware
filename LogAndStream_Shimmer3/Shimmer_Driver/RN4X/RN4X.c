@@ -2566,11 +2566,13 @@ void calculateClassicBtTxSampleSetBufferSize(uint8_t len, uint16_t samplingRateT
   {
     sampleSetsToBuffer = 2U;
   }
-  /* Then add sample sets until a group spans RN4678_CLASSIC_GROUP_MIN_TICKS
-   * (DEV-1695), while the group, one more packet arriving as it goes out and
-   * a short reply (BT_TX_REPLY_RESERVE) still fit in the TX ring. The ring
-   * limit also keeps the size within its uint8_t. */
-  while (((uint32_t) sampleSetsToBuffer * samplingRateTicks) < RN4678_CLASSIC_GROUP_MIN_TICKS
+  /* Then, at RN4678_CLASSIC_GROUP_MAX_RATE_TICKS and slower, add sample sets
+   * until a group spans RN4678_CLASSIC_GROUP_MIN_TICKS (DEV-1695), while the
+   * group, one more packet arriving as it goes out and a short reply
+   * (BT_TX_REPLY_RESERVE) still fit in the TX ring. The ring limit also keeps
+   * the size within its uint8_t. */
+  while (samplingRateTicks >= RN4678_CLASSIC_GROUP_MAX_RATE_TICKS
+      && ((uint32_t) sampleSetsToBuffer * samplingRateTicks) < RN4678_CLASSIC_GROUP_MIN_TICKS
       && (((sampleSetsToBuffer + 2U) * packetLen) + BT_TX_REPLY_RESERVE) < BT_TX_BUF_SIZE)
   {
     sampleSetsToBuffer++;
