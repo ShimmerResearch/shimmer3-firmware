@@ -253,13 +253,17 @@ typedef enum BT_SET_COMMAND_STAGES
 #define RN4678_CLASSIC_GROUP_MIN_TICKS      655U
 
 /* The fastest sampling, in the same ticks, at which writes are grouped that
- * way: 64 ticks, 512 Hz. Faster than that each packet goes out on its own, as
- * it did before. A phone lost under 1 % of a 1024 Hz stream either way, while
- * a PC lost more with groups: with 18-packet (216-byte) writes at 1024 Hz the
- * module raised RTS in 8 of 24 one-minute streams on an otherwise quiet link,
- * against 4 of 24 with this limit and none on the firmware before grouping
+ * way: 48 ticks, about 683 Hz. Faster than that each packet goes out on its
+ * own, as it did before. Sent one at a time, packets share a V1.00.5 frame
+ * only while the UART is quiet for at most about 1.36 ms between them: a
+ * phone lost 25-29 % of a 585 Hz stream of 12-byte packets (1.45 ms quiet)
+ * and nothing at 618 Hz (1.36 ms). At 47 ticks any packet of 6 bytes or more
+ * leaves at most 1.31 ms. Faster still, a phone lost under 1 % either way,
+ * while a PC lost more with groups: with 18-packet (216-byte) writes at
+ * 1024 Hz the module raised RTS in 8 of 24 one-minute streams on an otherwise
+ * quiet link, against at most 4 of 24 with each packet sent on its own
  * (DEV-1379). */
-#define RN4678_CLASSIC_GROUP_MAX_RATE_TICKS 64U
+#define RN4678_CLASSIC_GROUP_MAX_RATE_TICKS 48U
 
 #define INSTREAM_STATUS_RESPONSE_LEN        4U
 
