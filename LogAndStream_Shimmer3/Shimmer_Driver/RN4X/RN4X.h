@@ -213,40 +213,62 @@ typedef enum BT_SET_COMMAND_STAGES
 #define BT_STAT_STR_LEN_RN42_v477_CONNECT (7U + 1U) /* %CONNECT */
 #define BT_STAT_STR_LEN_RN42_v615_CONNECT \
   (22U + 1U) /* %CONNECT,001BDC06A3D5,0 for RN42 v6.15 */
-#define BT_STAT_STR_LEN_RN4678_DISCONN  (7U + 2U)
-#define BT_STAT_STR_LEN_RN42_DISCONNECT (10U + 1U)
-#define BT_STAT_STR_LEN_CONN_PARAM      (25U + 2U)
-#define BT_STAT_STR_LEN_END_INQ         (7U + 2U)
-#define BT_STAT_STR_LEN_END_SCN         (7U + 2U)
-#define BT_STAT_STR_LEN_ERR_CONN        (8U + 2U)
-#define BT_STAT_STR_LEN_ERR_CONN_PARAM  (14U + 2U)
-#define BT_STAT_STR_LEN_ERR_LSEC        (8U + 2U)
-#define BT_STAT_STR_LEN_ERR_SEC         (7U + 2U)
-#define BT_STAT_STR_LEN_FACTORY_RESET   (13U + 2U)
-#define BT_STAT_STR_LEN_LBONDED         (7U + 2U)
-#define BT_STAT_STR_LEN_LSECURED        (8U + 2U)
-#define BT_STAT_STR_LEN_LSECURE_FAIL    (12U + 2U)
-#define BT_STAT_STR_LEN_LSTREAM_OPEN    (12U + 2U)
-#define BT_STAT_STR_LEN_MLDP_MODE       (9U + 2U)
-#define BT_STAT_STR_LEN_RN4678_REBOOT   (6U + 2U) /* %REBOOT% */
-#define BT_STAT_STR_LEN_RN42_REBOOT     (6U + 1U) /* %REBOOT */
-#define BT_STAT_STR_LEN_RFCOMM_CLOSE    (12U + 2U)
-#define BT_STAT_STR_LEN_RFCOMM_OPEN     (11U + 2U)
-#define BT_STAT_STR_LEN_SECURE_FAIL     (11U + 2U)
-#define BT_STAT_STR_LEN_SESSION_CLOSE   (13U + 2U)
-#define BT_STAT_STR_LEN_SESSION_OPEN    (12U + 2U)
-#define BT_STAT_STR_LEN_SECURED         (7U + 2U)
+#define BT_STAT_STR_LEN_RN4678_DISCONN      (7U + 2U)
+#define BT_STAT_STR_LEN_RN42_DISCONNECT     (10U + 1U)
+#define BT_STAT_STR_LEN_CONN_PARAM          (25U + 2U)
+#define BT_STAT_STR_LEN_END_INQ             (7U + 2U)
+#define BT_STAT_STR_LEN_END_SCN             (7U + 2U)
+#define BT_STAT_STR_LEN_ERR_CONN            (8U + 2U)
+#define BT_STAT_STR_LEN_ERR_CONN_PARAM      (14U + 2U)
+#define BT_STAT_STR_LEN_ERR_LSEC            (8U + 2U)
+#define BT_STAT_STR_LEN_ERR_SEC             (7U + 2U)
+#define BT_STAT_STR_LEN_FACTORY_RESET       (13U + 2U)
+#define BT_STAT_STR_LEN_LBONDED             (7U + 2U)
+#define BT_STAT_STR_LEN_LSECURED            (8U + 2U)
+#define BT_STAT_STR_LEN_LSECURE_FAIL        (12U + 2U)
+#define BT_STAT_STR_LEN_LSTREAM_OPEN        (12U + 2U)
+#define BT_STAT_STR_LEN_MLDP_MODE           (9U + 2U)
+#define BT_STAT_STR_LEN_RN4678_REBOOT       (6U + 2U) /* %REBOOT% */
+#define BT_STAT_STR_LEN_RN42_REBOOT         (6U + 1U) /* %REBOOT */
+#define BT_STAT_STR_LEN_RFCOMM_CLOSE        (12U + 2U)
+#define BT_STAT_STR_LEN_RFCOMM_OPEN         (11U + 2U)
+#define BT_STAT_STR_LEN_SECURE_FAIL         (11U + 2U)
+#define BT_STAT_STR_LEN_SESSION_CLOSE       (13U + 2U)
+#define BT_STAT_STR_LEN_SESSION_OPEN        (12U + 2U)
+#define BT_STAT_STR_LEN_SECURED             (7U + 2U)
 
 /* Smallest is %REBOOT */
-#define BT_STAT_STR_LEN_SMALLEST        BT_STAT_STR_LEN_RN42_REBOOT
-#define BT_STAT_STR_LEN_LARGEST         BT_STAT_STR_LEN_CONN_PARAM
+#define BT_STAT_STR_LEN_SMALLEST            BT_STAT_STR_LEN_RN42_REBOOT
+#define BT_STAT_STR_LEN_LARGEST             BT_STAT_STR_LEN_CONN_PARAM
 
-#define BLE_MTU_SIZE                    157U
+#define BLE_MTU_SIZE                        157U
 
-#define INSTREAM_STATUS_RESPONSE_LEN    4U
+/* Classic streaming on the RN4678s below V1.22 (the 460800-baud ones), in
+ * ticks of the 32768 Hz sampling clock: the shortest stretch of sampling one
+ * write to the module should cover. RN4678 V1.00.5 sends each write as its own
+ * RFCOMM frame. An Android phone carried only about 70-100 frames/s from one
+ * unit; beyond that the module held RTS and samples were dropped, 64 % of a
+ * 256 Hz stream (DEV-1695). 655 ticks is 20 ms, so about 50 writes/s at most
+ * wherever the TX ring has room for the group. */
+#define RN4678_CLASSIC_GROUP_MIN_TICKS      655U
 
-#define RN42_OTHER_SETTINGS_TX_POWER    "TX Power=\0"
-#define RN42_OTHER_SETTINGS_ROLE_SWCH   "RoleSwch=\0"
+/* The fastest sampling, in the same ticks, at which writes are grouped that
+ * way: 48 ticks, about 683 Hz. Faster than that each packet goes out on its
+ * own, as it did before. Sent one at a time, packets share a V1.00.5 frame
+ * only while the UART is quiet for at most about 1.36 ms between them: a
+ * phone lost 25-29 % of a 585 Hz stream of 12-byte packets (1.45 ms quiet)
+ * and nothing at 618 Hz (1.36 ms). At 47 ticks any packet of 6 bytes or more
+ * leaves at most 1.31 ms. Faster still, a phone lost under 1 % either way,
+ * while a PC lost more with groups: with 18-packet (216-byte) writes at
+ * 1024 Hz the module raised RTS in 8 of 24 one-minute streams on an otherwise
+ * quiet link, against at most 4 of 24 with each packet sent on its own
+ * (DEV-1379). */
+#define RN4678_CLASSIC_GROUP_MAX_RATE_TICKS 48U
+
+#define INSTREAM_STATUS_RESPONSE_LEN        4U
+
+#define RN42_OTHER_SETTINGS_TX_POWER        "TX Power=\0"
+#define RN42_OTHER_SETTINGS_ROLE_SWCH       "RoleSwch=\0"
 
 typedef enum
 {
