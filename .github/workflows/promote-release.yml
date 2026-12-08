@@ -2,7 +2,9 @@
 #
 # build-release-firmware.yml publishes every build as a GitHub pre-release. The
 # people and benches that test it attach their results to it as reports
-# (hil-report*.json). This workflow runs the release gate over those reports and,
+# (hil-report*.json), and whoever triages a failure that a re-run passed may
+# attach a disposition beside them (hil-disposition*.json). This workflow runs
+# the release gate over those files and,
 # if every required item is covered on exactly this commit with nothing
 # failing, makes the release public in log-and-stream-common, marks the Jira
 # fix version released, and then makes the release public here with the gate's
@@ -154,6 +156,15 @@ jobs:
             echo "No hil-report*.json attached to $TAG."
           fi
           ls -l reports
+          # Dispositions are optional; they go in their own folder because the
+          # gate takes them with --disposition, not as reports.
+          mkdir -p dispositions
+          disposed=$(gh release view "$TAG" --json assets \
+            -q '[.assets[].name | select(startswith("hil-disposition") and endswith(".json"))] | length')
+          if [ "$disposed" -gt 0 ]; then
+            gh release download "$TAG" -p 'hil-disposition*.json' -D dispositions
+            ls -l dispositions
+          fi
 
       - name: Release gate
         env:
@@ -162,14 +173,19 @@ jobs:
           set -uo pipefail
           shopt -s nullglob
           reports=(reports/*.json)   # may be empty: the gate says so itself
+          dispositions=()
+          for f in dispositions/*.json; do dispositions+=(--disposition "$f"); done
           python3 "$PROJECT_DIR/$SUBMODULE_FOLDER/Test/hil/hil_gate.py" \
             --platform "$PLATFORM" \
             --commit "$(git rev-parse HEAD)" \
             --version "$VERSION" \
             --summary gate.md \
+            "${dispositions[@]}" \
             "${reports[@]}"
           rc=$?
-          # Exit 2 (an unreadable report) writes no summary; the error is in the log.
+          # Exit 2 (an unreadable report or disposition) writes no summary; the
+          # error is in the log. A gate older than dispositions (DEV-1707) also
+          # exits 2 on --disposition: bump the submodule, or remove the file.
           [ -f gate.md ] && cat gate.md >> "$GITHUB_STEP_SUMMARY"
           [ "$rc" -eq 0 ] || { echo "::error::The release gate blocked $TAG - see the job summary."; exit "$rc"; }
 
