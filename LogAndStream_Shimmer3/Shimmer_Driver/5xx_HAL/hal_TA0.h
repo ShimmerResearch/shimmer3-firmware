@@ -18,5 +18,6 @@ uint8_t TA0_captureIsr(void);
 void Board_evtTtlArm(uint8_t enable);
 void Board_evtTtlPause(void);
 uint8_t Board_evtTtlLevel(void);
+uint8_t Board_evtTtlLevelPulledUp(void);
 
 #endif /* HAL_TA0_H_ */

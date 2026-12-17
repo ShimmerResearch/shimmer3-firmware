@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "log_and_stream_includes.h"
+#include "shimmer_definitions.h"
 
 /* TA0_USER_* bits, one per user. Changed with interrupts off: SD sync starts
  * and stops from both the main loop and its own interrupt. */
@@ -92,6 +93,40 @@ void Board_evtTtlPause(void)
 uint8_t Board_evtTtlLevel(void)
 {
   return (P1IN & BIT5) ? 1U : 0U;
+}
+
+/* Main loop, while disarmed only (ShimEvt_readTtlPinPulledUp): P1.5 is then a
+ * plain input with no pull, so a line nothing drives floats. P1REN with P1OUT
+ * high pulls it up (F5437A family guide SLAU208, Digital I/O, "Pullup or
+ * Pulldown Resistor Enable Registers"); with P1REN clear, P1OUT does nothing to
+ * an input. The resistor is 20-50 kOhm, so 1 ms is many time constants of any
+ * load a dock puts on the pin. P1SEL, P1DIR and P1IE are not touched, and
+ * P1REN and P1OUT get their bit back exactly as it was. */
+uint8_t Board_evtTtlLevelPulledUp(void)
+{
+  uint8_t ren = P1REN & BIT5;
+  uint8_t out = P1OUT & BIT5;
+  uint8_t level;
+
+  if (P1DIR & BIT5)
+  {
+    /* An output: no pull to add, and the level is its own */
+    return (P1IN & BIT5) ? 1U : 0U;
+  }
+  P1OUT |= BIT5;
+  P1REN |= BIT5;
+  __delay_cycles(MSP430_MCU_CYCLES_PER_MS);
+  level = (P1IN & BIT5) ? 1U : 0U;
+  /* The resistor first, so the pin never sees a pull-down on the way back */
+  if (!ren)
+  {
+    P1REN &= ~BIT5;
+  }
+  if (!out)
+  {
+    P1OUT &= ~BIT5;
+  }
+  return level;
 }
 
 uint8_t TA0_captureIsr(void)
