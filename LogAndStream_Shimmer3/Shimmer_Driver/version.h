@@ -5,8 +5,8 @@
 /* MAJOR is 16-bit, MINOR and PATCH 8-bit, as in firmware_version_t below. */
 #define FW_VERSION_MAJOR  1
 #define FW_VERSION_MINOR  1
-#define FW_VERSION_PATCH  15
-#define FW_VERSION_STRING "v1.01.015"
+#define FW_VERSION_PATCH  16
+#define FW_VERSION_STRING "v1.01.016"
 
 #include <stdint.h>
 
