@@ -1,0 +1,14 @@
+name: Doc links
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  doc-links:
+    uses: ShimmerResearch/.github/.github/workflows/doc-links.yml@main
