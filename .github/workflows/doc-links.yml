@@ -1,0 +1,13 @@
+name: Doc links
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  doc-links:
+    uses: ShimmerResearch/.github/.github/workflows/doc-links.yml@main
