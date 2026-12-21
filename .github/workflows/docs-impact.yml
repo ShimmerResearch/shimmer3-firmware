@@ -1,0 +1,13 @@
+# Fails a pull request whose description leaves a Docs impact line unanswered.
+# The check itself lives in ShimmerResearch/.github; this file only calls it.
+name: Docs impact
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  docs-impact:
+    uses: ShimmerResearch/.github/.github/workflows/docs-impact.yml@main
